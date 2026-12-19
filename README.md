@@ -1,15 +1,20 @@
-Shaadi Seating Solver
+# Shaadi Seating Solver
 
-A web app that plans who sits where at a winter wedding, and re-plans in seconds when a family RSVPs late.
+**A web app that plans who sits where at a winter wedding, and re-plans in seconds when a family RSVPs late.**
 
-It runs on AWS: Amplify, API Gateway, Lambda and DynamoDB.
+Built for the **WeMakeDevs x AWS Winter Hacks** (Bharat Builds Tour). It runs on AWS: Amplify, API Gateway, Lambda and DynamoDB.
 
-Live app: https://shaadi-seating-p7hxmc.amplify.app 
+| | |
+|---|---|
+| **Live app** | https://shaadi-seating-p7hxmc.amplify.app |
+| **Demo video (3 min)** | <paste your YouTube link here> |
+| **Built by** | Bineet Saikia |
 
+---
 
-Table of contents:
+## Table of contents
 
-1. [The problem, in simple words](#1-the-problem-in-simple-words)
+1. [The problem, in plain words](#1-the-problem-in-plain-words)
 2. [Who this is for](#2-who-this-is-for)
 3. [The solution](#3-the-solution)
 4. [See it in action](#4-see-it-in-action)
@@ -24,38 +29,36 @@ Table of contents:
 13. [Honest limitations](#13-honest-limitations)
 14. [What I would build next](#14-what-i-would-build-next)
 
+---
 
-
-1. The problem, in simple words:
+## 1. The problem, in plain words
 
 In India, a wedding can have 300 to 500 guests, and someone in the family has to decide who sits at which table. In winter this gets harder, because the seating has to respect real-life needs:
 
-- Grandparents should sit at a warm table, away from the cold draught near the entrance or a tent flap.
-- A guest in a wheelchair needs a table with space and easy access.
-- Some relatives cannot sit together (for example, two uncles who are not speaking to each other).
-- Every table has a fixed number of seats, and families want to sit together.
-- 
-Most families do this on paper or in a spreadsheet. It takes hours, and then a family RSVPs at the last minute and the whole plan has to be redone. The hardest part is not making the first plan. It is fixing the plan without moving everyone around when something changes.
+- **Grandparents** should sit at a **warm** table, away from the cold **draught** near the entrance or a tent flap.
+- A guest in a **wheelchair** needs a table with **space and easy access**.
+- Some relatives **cannot sit together** (for example, two uncles who are not speaking to each other).
+- Every table has a **fixed number of seats**, and families want to sit together.
 
+Most families do this on paper or in a spreadsheet. It takes hours, and then a family RSVPs at the last minute and the whole plan has to be redone. The hardest part is not making the first plan. **It is fixing the plan without moving everyone around** when something changes.
 
-2. Who this is for:
+## 2. Who this is for
 
 A family member or wedding planner who is organising the seating for a winter wedding and does not want to spend a night redoing the chart every time the guest list changes. No technical knowledge is needed to use the app.
 
-
-3. The solution:
+## 3. The solution
 
 You tell the app three things:
 
-1. Your tables: how many seats each has, and whether it is warm, draughty, or wheelchair accessible.
-2. Your guest groups: a family or a set of friends counts as one group (for example "Sharma family, 6 people"). Each group can need a warm table, need to avoid the draught, or need wheelchair access.
-3. Who must be kept apart: pairs of groups that must never share a table.
+1. **Your tables:** how many seats each has, and whether it is warm, draughty, or wheelchair accessible.
+2. **Your guest groups:** a family or a set of friends counts as one group (for example "Sharma family, 6 people"). Each group can need a warm table, need to avoid the draught, or need wheelchair access.
+3. **Who must be kept apart:** pairs of groups that must never share a table.
 
-Then you press Solve seating. The app returns a seating plan, drawn as round tables with coloured seats, and tells you in plain language if any rule could not be met.
+Then you press **Solve seating**. The app returns a seating plan, drawn as round tables with coloured seats, and tells you in plain language if any rule could not be met.
 
-When a family RSVPs late, you add them and press Add late RSVP. The app re-plans starting from the current seating and moves as few existing families as possible. It highlights the new family in green and anyone who had to move in gold.
+When a family RSVPs late, you add them and press **Add late RSVP**. The app **re-plans starting from the current seating** and moves as few existing families as possible. It highlights the new family in green and anyone who had to move in gold.
 
-Main features are:
+### Main features
 
 - Edit tables, groups and "keep apart" rules directly in the page.
 - One click to load a sample wedding (10 groups, 44 guests, 5 tables).
@@ -64,13 +67,13 @@ Main features are:
 - Late RSVP handling that keeps the rest of the seating stable.
 - Every plan is saved in a database so a late RSVP can be added to it later.
 
-4. See it in action:
+## 4. See it in action
 
 The sample wedding is built so you can see both behaviours in under a minute.
 
-1. Open the live app and click Load sample wedding, then Solve seating. You get a Perfect plan (every rule met): the grandparents and the wheelchair user are at the warm, accessible Table 1, and the two uncles are at different tables.
-2. Scroll to A family RSVPs late. The default is the Gupta family: 6 people who need a warm table. Click Add late RSVP.
-3. The app seats the Gupta family at a warm table and tells you it moved only one family (Cousins) to make room. Everyone else stays exactly where they were.
+1. Open the live app and click **Load sample wedding**, then **Solve seating**. You get a **Perfect plan** (every rule met): the grandparents and the wheelchair user are at the warm, accessible Table 1, and the two uncles are at different tables.
+2. Scroll to **A family RSVPs late**. The default is the Gupta family: 6 people who need a warm table. Click **Add late RSVP**.
+3. The app seats the Gupta family at a warm table and tells you it **moved only one family (Cousins)** to make room. Everyone else stays exactly where they were.
 
 That second step is the heart of the project. A normal "start over" planner would reshuffle many families.
 
@@ -78,7 +81,7 @@ That second step is the heart of the project. A normal "start over" planner woul
 
 ### The big picture
 
-
+```
  +---------------+    HTTPS     +----------------+    +------------+    +---------------+
  | Your browser  | -----------> |  API Gateway   | -> |   Lambda   | -> |   DynamoDB    |
  | (the website) | <----------- |  (HTTP API)    | <- |  (Python)  | <- | (saved plans) |
@@ -90,39 +93,84 @@ That second step is the heart of the project. A normal "start over" planner woul
  | AWS Amplify   |
  | (hosting)     |
  +---------------+
+```
 
 In words:
 
-- Amplify hosts the website (one HTML file) and gives it a public web address.
-- The website sends the wedding details to API Gateway, which is the front door to the backend.
-- API Gateway hands the request to Lambda, which runs the Python solver.
-- Lambda saves the finished plan in DynamoDB and sends the plan back to the browser.
+- **Amplify** hosts the website (one HTML file) and gives it a public web address.
+- The website sends the wedding details to **API Gateway**, which is the front door to the backend.
+- API Gateway hands the request to **Lambda**, which runs the Python solver.
+- Lambda saves the finished plan in **DynamoDB** and sends the plan back to the browser.
 
+### Flow 1: solving a new plan (`POST /solve`)
 
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant G as API Gateway
+    participant L as Lambda (solver)
+    participant D as DynamoDB
+    B->>G: POST /solve (tables, groups, keep-apart rules)
+    G->>L: invoke
+    L->>L: run solver (greedy start, then improve)
+    L->>D: save event and plan under a new eventId
+    L-->>G: eventId, plan, score
+    G-->>B: JSON response
+    B->>B: draw round tables
+```
 
- Why the browser also calls OPTIONS
+### Flow 2: a late RSVP (`POST /late-rsvp`)
 
-Before a browser sends a request to a different website address, it first sends a small "is this allowed?" check called a preflight request (method OPTIONS). The Lambda answers it with CORS headers saying the website is allowed to call the API. Without this, the browser blocks the call and shows "Failed to fetch".
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant G as API Gateway
+    participant L as Lambda (solver)
+    participant D as DynamoDB
+    B->>G: POST /late-rsvp (eventId, new group)
+    G->>L: invoke
+    L->>D: load saved event and current plan
+    L->>L: re-solve starting from saved plan, penalising moves
+    L->>D: save the updated plan
+    L-->>G: plan, score, list of moved families
+    G-->>B: JSON response
+    B->>B: highlight new family (green) and moved families (gold)
+```
 
-6. The AWS services explained 
+### Why the browser also calls `OPTIONS`
 
-AWS Amplify: Website hosting .Serves index.html at a public HTTPS address. Deployed by uploading a zip file. 
+Before a browser sends a request to a different website address, it first sends a small "is this allowed?" check called a **preflight** request (method `OPTIONS`). The Lambda answers it with CORS headers saying the website is allowed to call the API. Without this, the browser blocks the call and shows "Failed to fetch".
 
-Amazon API Gateway (HTTP API): A managed front door for backends . Gives the backend public URLs: POST /solve and POST /late-rsvp, plus OPTIONS routes for the browser's preflight check.
+### The data stored in DynamoDB
 
-AWS Lambda: Runs code without managing a server. Runs the Python solver only when a request arrives. Configured with 512 MB memory and a 30-second timeout. 
+One table, `SeatingEvents`:
 
-Amazon DynamoDB: A managed NoSQL database. Stores each event and its current plan so a late RSVP can continue from where the plan was. On-demand capacity, so nothing is paid for idle time. 
+| Field | Type | Meaning |
+|---|---|---|
+| `eventId` (partition key) | String | An 8-character id such as `0e113e47`, created on the first solve |
+| `data` | String (JSON) | The tables, groups, keep-apart rules and the current plan, stored as one JSON string |
 
-IAM: Permissions . The Lambda's role has permission to read and write the DynamoDB table. 
+The whole event is saved as a JSON string because DynamoDB does not accept decimal numbers directly. A string avoids that problem and keeps the code simple.
 
-Cost: these services have a free tier, and an app this size stays within it. A billing budget alert is set as a safety net.
+## 6. The AWS services, explained for beginners
 
-Region: everything runs in ap-southeast-2 (Sydney). All services in one project must be in the same region.
+| Service | What it is | What it does in this project |
+|---|---|---|
+| **AWS Amplify** | Website hosting | Serves `index.html` at a public HTTPS address. Deployed by uploading a zip file. |
+| **Amazon API Gateway (HTTP API)** | A managed front door for backends | Gives the backend public URLs: `POST /solve` and `POST /late-rsvp`, plus `OPTIONS` routes for the browser's preflight check. |
+| **AWS Lambda** | Runs code without managing a server | Runs the Python solver only when a request arrives. Configured with 512 MB memory and a 30-second timeout. |
+| **Amazon DynamoDB** | A managed NoSQL database | Stores each event and its current plan so a late RSVP can continue from where the plan was. On-demand capacity, so nothing is paid for idle time. |
+| **IAM** | Permissions | The Lambda's role has permission to read and write the DynamoDB table. |
 
-7. How the solver works
+**Cost:** these services have a free tier, and an app this size stays within it. A billing budget alert is set as a safety net.
 
-The solver gives every possible seating plan a penalty score (lower is better, 0 means perfect). It builds a reasonable first plan, then keeps trying small changes and keeps the ones that lower the penalty.
+**Region:** everything runs in **ap-southeast-2 (Sydney)**. All services in one project must be in the same region.
+
+## 7. How the solver works
+
+### The idea in one paragraph
+
+The solver gives every possible seating plan a **penalty score** (lower is better, 0 means perfect). It builds a reasonable first plan, then keeps trying small changes and keeps the ones that lower the penalty.
 
 ### Step 1: the penalty score
 
@@ -179,7 +227,7 @@ Creates a seating plan and saves it.
 
 Request body:
 
-json
+```json
 {
   "tables": [
     {"id": "T1", "capacity": 8, "warm": true, "draughty": false, "accessible": true}
@@ -190,17 +238,17 @@ json
   ],
   "conflicts": [["Uncle1", "Uncle2"]]
 }
-
+```
 
 Response:
 
-json
+```json
 {
   "eventId": "0e113e47",
   "plan": {"Grandparents": "T2", "WheelchairAunt": "T1"},
   "score": 0
 }
-
+```
 
 ### `POST /late-rsvp`
 
@@ -208,25 +256,25 @@ Adds one group to a saved event and re-plans.
 
 Request body:
 
-json
+```json
 {
   "eventId": "0e113e47",
   "group": {"id": "Gupta family", "size": 6, "needs_warm": true}
 }
-
+```
 
 Response:
 
-json
+```json
 {
   "plan": {"Gupta family": "T3"},
   "score": 5,
   "moved": ["Cousins"],
   "newGroupTable": "T3"
 }
+```
 
-
-moved lists the families that changed tables. A `score` of 0 means a perfect plan.
+`moved` lists the families that changed tables. A `score` of 0 means a perfect plan.
 
 ### Field meanings
 
@@ -244,16 +292,16 @@ moved lists the families that changed tables. A `score` of 0 means a perfect pla
 
 ## 9. Project structure
 
-
+```
 shaadi-seating-solver/
 |-- backend/
 |   |-- solver.py             # the seating algorithm (plain Python, no libraries)
-|   -- lambda_function.py    # AWS Lambda handler: routing, DynamoDB, CORS
+|   `-- lambda_function.py    # AWS Lambda handler: routing, DynamoDB, CORS
 |-- frontend/
-|   -- index.html            # the whole website (HTML, CSS and JavaScript in one file)
+|   `-- index.html            # the whole website (HTML, CSS and JavaScript in one file)
 |-- test.py                   # runs the solver on your computer with sample data
 `-- README.md
-
+```
 
 ## 10. Run the solver on your own computer
 
@@ -304,3 +352,7 @@ All steps use the AWS Console (no command line needed). Use one region for every
 - **Narrower permissions** and restricted CORS for production.
 - **Table layout view** (position tables on a floor plan, mark the real draughty spots).
 - **Print or export** the final seating chart as a PDF.
+
+---
+
+*Built by Bineet Saikia for the WeMakeDevs x AWS Winter Hacks.*
