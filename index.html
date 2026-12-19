@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaadi Seating Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --snow:#F2F5F9; --panel:#FFFFFF; --ink:#1B2340; --muted:#5C6684; --line:#D5DBE8;
+    --marigold:#E39B0B; --sindoor:#B3261E; --leaf:#2E7D5B; --deep:#232C57;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+  h1,h2,h3{font-family:"Fraunces",Georgia,serif;margin:0;line-height:1.15}
+  header{background:var(--deep);color:#fff;padding:36px 20px 32px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+  header p{margin:10px 0 0;max-width:62ch;color:#C9D1EE}
+  main{padding:24px 20px 60px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+  section h2{font-size:22px;margin-bottom:4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  input[type=text],input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  input[type=text]{width:150px} input[type=number]{width:64px}
+  label.chk{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+  button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px}
+  button:hover{border-color:var(--ink)}
+  button.primary{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:700;padding:10px 18px}
+  button.primary:hover{background:#171E42}
+  button.x{padding:2px 9px;color:var(--sindoor)}
+  button:disabled{opacity:.5;cursor:wait}
+  :focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  .pair{display:inline-flex;gap:6px;align-items:center;background:var(--snow);border-radius:20px;padding:3px 6px 3px 12px;margin:4px 6px 0 0;font-size:14px}
+  #status{font-size:15px;min-height:24px}
+  #status.err{color:var(--sindoor);font-weight:500}
+  .summary{padding:12px 14px;border-radius:8px;margin-bottom:16px;border:1px solid var(--line)}
+  .summary.ok{border-color:var(--leaf);background:#EAF5EF}
+  .summary.warn{border-color:var(--marigold);background:#FFF6E2}
+  .summary b{font-family:"Fraunces",Georgia,serif;font-size:18px}
+  .summary ul{margin:6px 0 0 18px;padding:0}
+  .small{font-size:13px;color:var(--muted)}
+  .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .tbl{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+  .tbl.bad{border-color:var(--sindoor)}
+  .tbl svg{width:170px;height:170px;display:block;margin:0 auto}
+  .tbl h3{font-size:17px}
+  .tags{font-size:12px;color:var(--muted);margin:2px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chip{font-size:13px;padding:3px 9px;border-radius:14px;border:2px solid transparent;background:var(--snow)}
+  .chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .chip.moved{border-color:var(--marigold);background:#FFF6E2;font-weight:700}
+  .chip.fresh{border-color:var(--leaf);background:#EAF5EF;font-weight:700}
+  .empty{color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Shaadi Seating Solver</h1>
+  <p>Seat a winter wedding without the family drama. Give grandparents a warm spot away from the draught, keep space for wheelchairs, and keep the two uncles at separate tables. When a family RSVPs late, only the families that must move are moved.</p>
+</div></header>
+
+<main><div class="wrap">
+
+<section>
+  <h2>1. Set up the wedding</h2>
+  <p class="hint">Edit the tables and the families below, or start with the sample wedding.</p>
+  <div class="bar" style="margin:0 0 12px"><button id="sampleBtn">Load sample wedding</button></div>
+  <div class="cols">
+    <div>
+      <h3>Tables</h3>
+      <div id="tables"></div>
+      <div class="bar"><button id="addTable">Add table</button></div>
+    </div>
+    <div>
+      <h3>Families and groups</h3>
+      <div id="groups"></div>
+      <div class="bar"><button id="addGroup">Add group</button></div>
+    </div>
+  </div>
+  <h3 style="margin-top:20px">Keep apart</h3>
+  <p class="hint">Pick two groups that must never share a table.</p>
+  <div class="bar" style="margin-top:0">
+    <select id="cA"></select> <select id="cB"></select>
+    <button id="addConflict">Keep apart</button>
+  </div>
+  <div id="conflicts"></div>
+  <div class="bar"><button class="primary" id="solveBtn">Solve seating</button><span id="status"></span></div>
+</section>
+
+<section>
+  <h2>2. Seating plan</h2>
+  <div id="result"><div class="empty">No plan yet. Load the sample wedding and choose Solve seating.</div></div>
+</section>
+
+<section>
+  <h2>3. A family RSVPs late</h2>
+  <p class="hint">Solve a plan first. Then add the late family. Families that can stay put will stay put.</p>
+  <div class="row" style="border:0">
+    <input type="text" id="lateName" value="Gupta family" aria-label="Late family name">
+    <input type="number" id="lateSize" value="6" min="1" aria-label="Late family size">
+    <label class="chk"><input type="checkbox" id="lateWarm" checked> needs warm</label>
+    <label class="chk"><input type="checkbox" id="lateDraught"> avoid draught</label>
+    <label class="chk"><input type="checkbox" id="lateAcc"> needs accessible</label>
+    <button class="primary" id="lateBtn">Add late RSVP</button>
+  </div>
+  <p class="small">Edited the setup after solving? Choose Solve seating again before adding a late RSVP.</p>
+</section>
+
+</div></main>
+
+<script>
+// Your API Gateway Invoke URL (no trailing slash)
+const API = "https://2wz8gb84x6.execute-api.ap-southeast-2.amazonaws.com";
+
+const state = { tables:[], groups:[], conflicts:[], eventId:null, plan:null, moved:[], fresh:null, score:null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SAMPLE = {
+  tables:[
+    {id:"Table 1",capacity:10,warm:true,draughty:false,accessible:true},
+    {id:"Table 2",capacity:10,warm:true,draughty:false,accessible:false},
+    {id:"Table 3",capacity:10,warm:true,draughty:false,accessible:false},
+    {id:"Table 4",capacity:10,warm:false,draughty:false,accessible:false},
+    {id:"Table 5",capacity:10,warm:false,draughty:true,accessible:false}
+  ],
+  groups:[
+    {id:"Grandparents",size:3,needs_warm:true,avoid_draught:true},
+    {id:"Aunt Meera (wheelchair)",size:2,needs_accessible:true},
+    {id:"Uncle Raj",size:4},{id:"Uncle Vikram",size:4},
+    {id:"Cousins",size:5},{id:"Sharma family",size:6},{id:"Verma family",size:5},
+    {id:"College friends",size:6},{id:"Neighbours",size:4},{id:"Office team",size:5}
+  ],
+  conflicts:[["Uncle Raj","Uncle Vikram"],["Sharma family","Verma family"]]
+};
+
+/* ---------- editors ---------- */
+function renderTables(){
+  $("tables").innerHTML = state.tables.map((t,i)=>`
+    <div class="row">
+      <input type="text" value="${esc(t.id)}" data-k="tables" data-i="${i}" data-f="id" aria-label="Table name">
+      <input type="number" min="1" value="${t.capacity}" data-k="tables" data-i="${i}" data-f="capacity" aria-label="Seats">
+      <label class="chk"><input type="checkbox" ${t.warm?"checked":""} data-k="tables" data-i="${i}" data-f="warm"> warm</label>
+      <label class="chk"><input type="checkbox" ${t.draughty?"checked":""} data-k="tables" data-i="${i}" data-f="draughty"> draughty</label>
+      <label class="chk"><input type="checkbox" ${t.accessible?"checked":""} data-k="tables" data-i="${i}" data-f="accessible"> accessible</label>
+      <button class="x" data-del="tables" data-i="${i}" aria-label="Remove table">×</button>
+    </div>`).join("");
+}
+function renderGroups(){
+  $("groups").innerHTML = state.groups.map((g,i)=>`
+    <div class="row">
+      <input type="text" value="${esc(g.id)}" data-k="groups" data-i="${i}" data-f="id" aria-label="Group name">
+      <input type="number" min="1" value="${g.size}" data-k="groups" data-i="${i}" data-f="size" aria-label="People">
+      <label class="chk"><input type="checkbox" ${g.needs_warm?"checked":""} data-k="groups" data-i="${i}" data-f="needs_warm"> needs warm</label>
+      <label class="chk"><input type="checkbox" ${g.avoid_draught?"checked":""} data-k="groups" data-i="${i}" data-f="avoid_draught"> avoid draught</label>
+      <label class="chk"><input type="checkbox" ${g.needs_accessible?"checked":""} data-k="groups" data-i="${i}" data-f="needs_accessible"> accessible</label>
+      <button class="x" data-del="groups" data-i="${i}" aria-label="Remove group">×</button>
+    </div>`).join("");
+  renderConflictSelects();
+}
+function renderConflictSelects(){
+  const opts = state.groups.map(g=>`<option>${esc(g.id)}</option>`).join("");
+  $("cA").innerHTML = opts; $("cB").innerHTML = opts;
+  if(state.groups.length>1) $("cB").selectedIndex = 1;
+  $("conflicts").innerHTML = state.conflicts.map((c,i)=>
+    `<span class="pair">${esc(c[0])} and ${esc(c[1])} <button class="x" data-delc="${i}" aria-label="Remove rule">×</button></span>`).join("");
+}
+function renderAll(){ renderTables(); renderGroups(); }
+
+document.addEventListener("change", e=>{
+  const d = e.target.dataset; if(!d.k) return;
+  const o = state[d.k][d.i];
+  if(e.target.type==="checkbox") o[d.f] = e.target.checked;
+  else if(d.f==="capacity"||d.f==="size") o[d.f] = Math.max(1, parseInt(e.target.value)||1);
+  else o[d.f] = e.target.value.trim();
+  if(d.k==="groups") renderConflictSelects();
+});
+document.addEventListener("click", e=>{
+  const d = e.target.dataset;
+  if(d.del){ state[d.del].splice(+d.i,1); renderAll(); }
+  if(d.delc){ state.conflicts.splice(+d.delc,1); renderConflictSelects(); }
+});
+$("sampleBtn").onclick = ()=>{
+  Object.assign(state, JSON.parse(JSON.stringify(SAMPLE)), {eventId:null, plan:null, moved:[], fresh:null});
+  renderAll(); $("result").innerHTML = '<div class="empty">Sample loaded. Choose Solve seating.</div>'; setStatus("");
+};
+$("addTable").onclick = ()=>{ state.tables.push({id:"Table "+(state.tables.length+1),capacity:10,warm:false,draughty:false,accessible:false}); renderTables(); };
+$("addGroup").onclick = ()=>{ state.groups.push({id:"Group "+(state.groups.length+1),size:2}); renderGroups(); };
+$("addConflict").onclick = ()=>{
+  const a=$("cA").value, b=$("cB").value;
+  if(!a||!b||a===b) return setStatus("Pick two different groups to keep apart.", true);
+  state.conflicts.push([a,b]); renderConflictSelects(); setStatus("");
+};
+
+/* ---------- API ---------- */
+function setStatus(msg, isErr){ const s=$("status"); s.textContent=msg; s.className=isErr?"err":""; }
+async function call(path, body){
+  const r = await fetch(API+path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("The server returned an error ("+r.status+"). Check the Lambda logs in CloudWatch.");
+  return r.json();
+}
+function validate(){
+  if(!state.tables.length) return "Add at least one table.";
+  if(!state.groups.length) return "Add at least one group.";
+  const tn = state.tables.map(t=>t.id), gn = state.groups.map(g=>g.id);
+  if(tn.some(x=>!x)||gn.some(x=>!x)) return "Every table and group needs a name.";
+  if(new Set(tn).size!==tn.length) return "Table names must be different from each other.";
+  if(new Set(gn).size!==gn.length) return "Group names must be different from each other.";
+  return null;
+}
+
+$("solveBtn").onclick = async ()=>{
+  const bad = validate(); if(bad) return setStatus(bad, true);
+  const btn=$("solveBtn"); btn.disabled=true; setStatus("Solving…");
+  try{
+    const clean = state.conflicts.filter(c=>state.groups.some(g=>g.id===c[0]) && state.groups.some(g=>g.id===c[1]));
+    const out = await call("/solve", {tables:state.tables, groups:state.groups, conflicts:clean});
+    Object.assign(state, {eventId:out.eventId, plan:out.plan, score:out.score, moved:[], fresh:null, conflicts:clean});
+    renderResult(); renderConflictSelects(); setStatus("");
+  }catch(err){ setStatus(err.message, true); }
+  btn.disabled=false;
+};
+
+$("lateBtn").onclick = async ()=>{
+  if(!state.eventId) return setStatus("Solve a seating plan first, then add a late RSVP.", true);
+  const id = $("lateName").value.trim(), size = Math.max(1, parseInt($("lateSize").value)||1);
+  if(!id) return setStatus("Give the late family a name.", true);
+  if(state.groups.some(g=>g.id===id)) return setStatus("A group with that name already exists. Use a different name.", true);
+  const group = {id, size, needs_warm:$("lateWarm").checked, avoid_draught:$("lateDraught").checked, needs_accessible:$("lateAcc").checked};
+  const btn=$("lateBtn"); btn.disabled=true; setStatus("Re-planning…");
+  try{
+    const out = await call("/late-rsvp", {eventId:state.eventId, group});
+    state.groups.push(group);
+    Object.assign(state, {plan:out.plan, score:out.score, moved:out.moved||[], fresh:id});
+    renderGroups(); renderResult(); setStatus("");
+    $("result").scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(err){ setStatus(err.message, true); }
+  btn.disabled=false;
+};
+
+/* ---------- results ---------- */
+function colorFor(i){ return `hsl(${(i*137.5)%360} 55% 45%)`; }
+
+function findIssues(){
+  const T = Object.fromEntries(state.tables.map(t=>[t.id,t])), out=[], load={};
+  state.groups.forEach(g=>{
+    const t=T[state.plan[g.id]]; if(!t) return;
+    load[t.id]=(load[t.id]||0)+g.size;
+    if(g.needs_warm && !t.warm) out.push(`${g.id} needs a warm table but is at ${t.id}, which is not warm.`);
+    if(g.avoid_draught && t.draughty) out.push(`${g.id} should avoid the draught but is at ${t.id}, which is draughty.`);
+    if(g.needs_accessible && !t.accessible) out.push(`${g.id} needs wheelchair access but ${t.id} is not accessible.`);
+  });
+  state.tables.forEach(t=>{ if((load[t.id]||0)>t.capacity) out.push(`${t.id} is over capacity by ${load[t.id]-t.capacity} seat(s).`); });
+  state.conflicts.forEach(([a,b])=>{ if(state.plan[a]&&state.plan[a]===state.plan[b]) out.push(`${a} and ${b} are at the same table (${state.plan[a]}).`); });
+  return out;
+}
+
+function seatSvg(t, members){
+  const load = members.reduce((s,g)=>s+g.size,0), n = Math.max(t.capacity, load);
+  const cx=85, cy=85, R=62; let seats=[];
+  members.forEach(g=>{ for(let k=0;k<g.size;k++) seats.push(colorFor(state.groups.indexOf(g))); });
+  let dots="";
+  for(let i=0;i<n;i++){
+    const a = -Math.PI/2 + 2*Math.PI*i/n, x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    const over = i>=t.capacity;
+    dots += i<seats.length
+      ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${seats[i]}" ${over?'stroke="#B3261E" stroke-width="3"':''}/>`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="none" stroke="#B9C1D6" stroke-width="2"/>`;
+  }
+  return `<svg viewBox="0 0 170 170" role="img" aria-label="${esc(t.id)}: ${load} of ${t.capacity} seats filled">
+    <circle cx="${cx}" cy="${cy}" r="42" fill="#F2F5F9" stroke="#D5DBE8" stroke-width="2"/>
+    ${dots}
+    <text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#1B2340" font-family="DM Sans, sans-serif">${load}/${t.capacity}</text></svg>`;
+}
+
+function renderResult(){
+  const issues = findIssues();
+  let head;
+  if(state.fresh){
+    const m = state.moved.length ? `Moved ${state.moved.length} ${state.moved.length>1?"families":"family"} to fit them: ${state.moved.map(esc).join(", ")}.` : "No one else had to move.";
+    head = `<b>${esc(state.fresh)} is seated at ${esc(state.plan[state.fresh])}.</b> ${m}`;
+  } else head = issues.length ? `<b>Best possible plan.</b> A few rules could not be met.` : `<b>Perfect plan.</b> Every rule is met.`;
+  if(state.fresh && issues.length) head += " Some rules could not be met.";
+  const body = issues.length ? `<ul>${issues.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>` : "";
+  const cards = state.tables.map(t=>{
+    const members = state.groups.filter(g=>state.plan[g.id]===t.id);
+    const load = members.reduce((s,g)=>s+g.size,0);
+    const tags = [t.warm?"warm":"",t.draughty?"draughty":"",t.accessible?"accessible":""].filter(Boolean).join(", ") || "standard";
+    const chips = members.map(g=>{
+      const cls = g.id===state.fresh ? "fresh" : state.moved.includes(g.id) ? "moved" : "";
+      return `<span class="chip ${cls}"><i style="background:${colorFor(state.groups.indexOf(g))}"></i>${esc(g.id)} (${g.size})</span>`;
+    }).join("") || '<span class="small">Empty</span>';
+    return `<div class="tbl ${load>t.capacity?"bad":""}">${seatSvg(t,members)}<h3>${esc(t.id)}</h3><div class="tags">${tags}</div><div class="chips">${chips}</div></div>`;
+  }).join("");
+  const legend = state.fresh ? '<p class="small">Green outline: the late family. Gold outline: families that moved.</p>' : "";
+  $("result").innerHTML = `<div class="summary ${issues.length?"warn":"ok"}">${head}${body}</div>${legend}<div class="tables">${cards}</div>
+    <p class="small">Penalty score: ${state.score} (lower is better; 0 means nothing is broken).</p>`;
+}
+
+renderAll();
+</script>
+</body>
+</html>
