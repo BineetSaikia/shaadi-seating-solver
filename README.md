@@ -7,7 +7,7 @@ Built for the **WeMakeDevs x AWS Winter Hacks** (Bharat Builds Tour). It runs on
 | | |
 |---|---|
 | **Live app** | https://shaadi-seating-p7hxmc.amplify.app |
-| **Demo video (3 min)** | <paste your YouTube link here> |
+| **Demo video (3 min)** | <https://youtu.be/awaiVVqAnEo> |
 | **Built by** | Bineet Saikia |
 
 ---
